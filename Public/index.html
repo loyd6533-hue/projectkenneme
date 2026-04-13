@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Emergency Sign Up</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; }
+        .form-group { margin-bottom: 20px; }
+        input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { background: #d32f2f; color: white; padding: 12px 24px; border: none; border-radius: 4px; cursor: pointer; width: 100%; font-size: 16px; }
+        button:hover { background: #b71c1c; }
+        .qr-container { text-align: center; margin: 30px 0; }
+        .qr-code { max-width: 250px; border: 2px solid #d32f2f; border-radius: 8px; }
+        .emergency-view { background: #fff3cd; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .alert-btn { background: #d32f2f !important; font-size: 18px; font-weight: bold; }
+        .user-info { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <h1>🚨 Emergency Sign Up</h1>
+    
+    <!-- Sign Up Form -->
+    <form id="signupForm">
+        <div class="form-group">
+            <label><strong>Your Name:</strong></label>
+            <input type="text" id="name" required>
+        </div>
+        <div class="form-group">
+            <label><strong>Parent's Name:</strong></label>
+            <input type="text" id="parentsName" required>
+        </div>
+        <div class="form-group">
+            <label><strong>Parent's Email:</strong></label>
+            <input type="email" id="parentsEmail" required>
+        </div>
+        <div class="form-group">
+            <label><strong>Parent's Contact:</strong></label>
+            <input type="tel" id="parentsContact" required>
+        </div>
+        <button type="submit">📱 Generate Emergency QR Code</button>
+    </form>
+
+    <!-- QR Code Display -->
+    <div id="qrSection" style="display: none;">
+        <div class="qr-container">
+            <h2>Your Emergency QR Code</h2>
+            <p>Share this QR code. In emergency, scan it to send instant alerts!</p>
+            <img id="qrCode" class="qr-code" alt="QR Code">
+            <p><a id="scanLink" href="#" target="_blank">🔗 Open Scanner Page</a></p>
+        </div>
+    </div>
+
+    <script>
+        const signupForm = document.getElementById('signupForm');
+        const qrSection = document.getElementById('qrSection');
+        const qrCodeImg = document.getElementById('qrCode');
+        const scanLink = document.getElementById('scanLink');
+
+        signupForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('name').value,
+                parentsName: document.getElementById('parentsName').value,
+                parentsEmail: document.getElementById('parentsEmail').value,
+                parentsContact: document.getElementById('parentsContact').value
+            };
+
+            try {
+                const response = await fetch('/api/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    qrCodeImg.src = result.user.qrCodeUrl;
+                    scanLink.href = /scan/${result.user.id};
+                    qrSection.style.display = 'block';
+                    signupForm.style.display = 'none';
+                }
+            } catch (error) {
+                alert('Error creating sign-up');
+            }
+        });
+
+        // Real-time alerts
+        const socket = io();
+        socket.on('emergencyAlert', (alert) => {
+          alert🚨EMERGENCY ALERT: ${alert.userName} needs help!`);
+        });
+    </script>
+</body>
+</html>
